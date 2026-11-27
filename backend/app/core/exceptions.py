@@ -37,6 +37,11 @@ class ValidationAppError(AppError):
     code = "validation_error"
 
 
+class DatabaseUnavailableError(AppError):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    code = "database_unavailable"
+
+
 def _body(code: str, message: str, details) -> dict:
     return {"code": code, "message": message, "details": details}
 

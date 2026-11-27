@@ -14,6 +14,7 @@ from leo_sdk import leo_router
 from app.core import runtime_settings
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
+from app.core.health import router as health_router
 from app.core.leo import auth
 from app.core.realtime import QUEUE_NAMESPACE, sio
 from app.core.trace import RequestIdMiddleware
@@ -82,6 +83,7 @@ register_exception_handlers(app)
 auth.install(app)  # errores de Leo con el formato {code, message, details}
 app.include_router(leo_router(auth))  # /auth/login /callback /me /activity /logout
 
+app.include_router(health_router, prefix="/api/v1")
 app.include_router(catalogs_router, prefix="/api/v1")
 app.include_router(legacy_catalogs_router, prefix="/api/v1")
 app.include_router(catalogs_api_router, prefix="/api/v1/catalogs")
