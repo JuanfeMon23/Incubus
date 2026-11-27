@@ -12,3 +12,7 @@ node_modules/
 .claude/
 AGENTS.md
 CLAUDE.md
+
+# Docker local
+.env.docker
+!.env.docker.example

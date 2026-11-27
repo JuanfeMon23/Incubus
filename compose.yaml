@@ -1,0 +1,42 @@
+name: incubus
+
+services:
+  db:
+    image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    env_file: .env.docker
+    volumes: [db-data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    ports: ["127.0.0.1:5445:5432"]
+
+  migrate:
+    image: incubus-api
+    build: { context: ./backend }
+    env_file: .env.docker
+    # Las semillas (catalogos, prioridades) viajan dentro de las migraciones Alembic.
+    command: ["alembic", "upgrade", "head"]
+    depends_on: { db: { condition: service_healthy } }
+    restart: "no"
+
+  api:
+    image: incubus-api
+    build: { context: ./backend }
+    env_file: .env.docker
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    ports: ["127.0.0.1:8001:8001"]
+    read_only: true
+    tmpfs: [/tmp]
+
+  web:
+    image: incubus-web
+    build: { context: ./frontend }
+    env_file: .env.docker
+    depends_on: { api: { condition: service_healthy } }
+    ports: ["127.0.0.1:3200:3200"]
+    read_only: true
+    tmpfs: [/tmp]
+
+volumes:
+  db-data:
